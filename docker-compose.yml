@@ -1,0 +1,28 @@
+services:
+  django-demo:
+    build: .
+    container_name: django-demo
+    volumes:
+      - /srv/local/docker/public/hostingdemo:/app/staticfiles
+    networks:
+      - demo-net-1
+    environment:
+      - DJANGO_SECRET_KEY=${DJANGO_SECRET_KEY}
+    ports:
+      - "8039:80"
+    entrypoint: ["/app/docker/entrypoint.sh"]
+
+  django-cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: django-demo-tunnel
+    depends_on:
+      - django-demo
+    command: tunnel --no-autoupdate run --token ${CLOUDFLARED_TOKEN}
+    networks:
+      - demo-net-1
+
+networks:
+  demo-net-1:
+    driver: bridge
+
+
